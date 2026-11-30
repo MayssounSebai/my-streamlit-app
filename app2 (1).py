@@ -172,14 +172,15 @@ elif page == "Attack Analysis":
     st.subheader("Attack Probability")
     st.bar_chart(attacks["DDoS Probability"].head(30))
 
+
 # NETWORK ANALYSIS
 elif page == "Network Analysis":
     st.header("🌐 Network Traffic Analysis")
 
     st.write("Selected network features:")
-
     st.write(", ".join(features))
 
+    # 1. Traffic by Destination Port
     port_columns = [
         c for c in features
         if "destination port" in c.lower()
@@ -191,7 +192,7 @@ elif page == "Network Analysis":
         port_data = X.copy()
         port_data["Traffic Status"] = results["Traffic Status"].values
 
-        st.subheader("Traffic by Destination Port")
+        st.subheader("1. Traffic by Destination Port")
 
         port_summary = (
             port_data.groupby(["Traffic Status", port_col])
@@ -203,8 +204,57 @@ elif page == "Network Analysis":
     else:
         st.info("Destination Port is not among the selected model features.")
 
-    st.subheader("Network Data Preview")
+    # 2. Flow Duration Analysis
+    duration_columns = [
+        c for c in features if c.lower() == "flow duration"
+    ]
+
+    if duration_columns:
+        st.subheader("2. Flow Duration Analysis")
+
+        duration_data = pd.DataFrame({
+            "Flow Duration": X[duration_columns[0]],
+            "Traffic Status": results["Traffic Status"].values
+        })
+
+        st.line_chart(
+            duration_data.groupby("Traffic Status")["Flow Duration"].mean()
+        )
+
+    # 3. Packet Analysis
+    packet_columns = [
+        c for c in features
+        if c.lower() in ["total fwd packets", "total backward packets"]
+    ]
+
+    if packet_columns:
+        st.subheader("3. Packet Analysis")
+
+        packet_data = X[packet_columns].copy()
+        packet_data["Traffic Status"] = results["Traffic Status"].values
+
+        packet_summary = packet_data.groupby("Traffic Status").mean()
+        st.bar_chart(packet_summary)
+
+    # 4. Traffic Rate Analysis
+    rate_columns = [
+        c for c in features
+        if c.lower() in ["flow bytes/s", "flow packets/s"]
+    ]
+
+    if rate_columns:
+        st.subheader("4. Traffic Rate Analysis")
+
+        rate_data = X[rate_columns].copy()
+        rate_data["Traffic Status"] = results["Traffic Status"].values
+
+        rate_summary = rate_data.groupby("Traffic Status").mean()
+        st.bar_chart(rate_summary)
+
+    # Network Data Preview
+    st.subheader("📋 Network Data Preview")
     st.dataframe(X.head(50), use_container_width=True)
+
 
 
 # MODEL PERFORMANCE
