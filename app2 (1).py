@@ -124,6 +124,10 @@ attack_rate = ddos / total * 100 if total else 0
 
 # SIDEBAR
 st.sidebar.title("🛡️ Security Center")
+selected_model = st.sidebar.selectbox(
+    "Choose Detection Model",
+    ["Random Forest", "KNN"]
+)
 page = st.sidebar.radio(
     "Navigation",
     [
