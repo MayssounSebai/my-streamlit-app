@@ -92,9 +92,14 @@ selected_model = st.sidebar.selectbox(
     "Choose Detection Model",
     ["Random Forest", "KNN"]
 )
-with st.spinner("Analyzing network traffic..."):
-    predictions = model.predict(X)
-    probabilities = model.predict_proba(X)
+if selected_model == "Random Forest":
+    active_model = model
+else:
+    active_model = knn_model
+
+with st.spinner(f"Analyzing network traffic using {selected_model}..."):
+    predictions = active_model.predict(X)
+    probabilities = active_model.predict_proba(X)
 
 classes = list(model.classes_)
 ddos_index = next(
