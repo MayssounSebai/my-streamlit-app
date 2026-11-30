@@ -209,6 +209,9 @@ elif page == "Network Analysis":
 # MODEL PERFORMANCE
 elif page == "Model Performance":
     st.header("🤖 Random Forest Model Performance")
+    st.write("DEBUG Predictions:", len(predictions))
+st.write("DEBUG Labels:", len(labels) if labels is not None else "Not loaded")
+st.write("DEBUG Label type:", type(labels))
 
     if labels is not None and len(labels) == len(predictions):
         y_true = labels.iloc[:, 0].astype(str)
