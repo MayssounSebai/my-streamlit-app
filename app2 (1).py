@@ -65,9 +65,9 @@ def load_data():
 @st.cache_data
 def load_labels():
     if LABEL_PATH.exists():
-        return pd.read_csv(LABEL_PATH)
+        df = pd.read_csv(LABEL_PATH)
+        return df["Label"].astype(str).str.strip()
     return None
-
 st.title("🛡️ DDoS Security Monitor")
 st.caption("Advanced Network Traffic Analysis | Random Forest | CIC-IDS2017")
 
