@@ -88,7 +88,10 @@ labels = load_labels()
 
 features = list(model.feature_names_in_)
 X = data[features]
-
+selected_model = st.sidebar.selectbox(
+    "Choose Detection Model",
+    ["Random Forest", "KNN"]
+)
 with st.spinner("Analyzing network traffic..."):
     predictions = model.predict(X)
     probabilities = model.predict_proba(X)
@@ -124,10 +127,7 @@ attack_rate = ddos / total * 100 if total else 0
 
 # SIDEBAR
 st.sidebar.title("🛡️ Security Center")
-selected_model = st.sidebar.selectbox(
-    "Choose Detection Model",
-    ["Random Forest", "KNN"]
-)
+
 page = st.sidebar.radio(
     "Navigation",
     [
