@@ -85,13 +85,13 @@ knn_model = load_knn_model()
 
 data = load_data()
 labels = load_labels()
-
-features = list(model.feature_names_in_)
 X = data[features]
+
 selected_model = st.sidebar.selectbox(
     "Choose Detection Model",
     ["Random Forest", "KNN"]
 )
+
 if selected_model == "Random Forest":
     active_model = model
 else:
