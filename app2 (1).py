@@ -99,11 +99,6 @@ if selected_model == "Random Forest":
 else:
     active_model = knn_model
 
-if selected_model == "Random Forest":
-    active_model = model
-else:
-    active_model = knn_model
-
 with st.spinner(f"Analyzing network traffic using {selected_model}..."):
     predictions = active_model.predict(X)
     probabilities = active_model.predict_proba(X)
