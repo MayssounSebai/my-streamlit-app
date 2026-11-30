@@ -1,0 +1,277 @@
+
+import streamlit as st
+import pandas as pd
+import joblib
+import numpy as np
+from pathlib import Path
+
+from sklearn.metrics import (
+    accuracy_score, precision_score, recall_score,
+    f1_score, confusion_matrix
+)
+
+# PAGE SETTINGS
+st.set_page_config(
+    page_title="DDoS Security Monitor",
+    page_icon="🛡️",
+    layout="wide"
+)
+
+# PROJECT FILES
+PROJECT = Path(__file__).resolve().parent
+MODEL_PATH = PROJECT / "models" / "random_forest_cicids2017.joblib"
+DATA_PATH = PROJECT / "results" / "X_test_reduced.csv"
+LABEL_PATH = PROJECT / "results" / "y_test.csv"
+
+# DARK CYBERSECURITY DESIGN
+st.markdown("""
+<style>
+.stApp {
+    background-color: #0b1220;
+    color: #e2e8f0;
+}
+section[data-testid="stSidebar"] {
+    background-color: #111c30;
+}
+h1, h2, h3 {
+    color: #38bdf8 !important;
+}
+div[data-testid="stMetric"] {
+    background: #14243a;
+    padding: 18px;
+    border: 1px solid #23415e;
+    border-radius: 12px;
+}
+div[data-testid="stMetricValue"] {
+    color: #38bdf8;
+}
+.stButton button {
+    background-color: #0284c7;
+    color: white;
+    border-radius: 8px;
+}
+</style>
+""", unsafe_allow_html=True)
+
+# LOAD DATA
+@st.cache_resource
+def load_model():
+    return joblib.load(MODEL_PATH)
+
+@st.cache_data
+def load_data():
+    return pd.read_csv(DATA_PATH)
+
+@st.cache_data
+def load_labels():
+    if LABEL_PATH.exists():
+        return pd.read_csv(LABEL_PATH)
+    return None
+
+st.title("🛡️ DDoS Security Monitor")
+st.caption("Advanced Network Traffic Analysis | Random Forest | CIC-IDS2017")
+
+if not MODEL_PATH.exists() or not DATA_PATH.exists():
+    st.error("Model or test dataset not found. Please check the project files.")
+    st.stop()
+
+model = load_model()
+data = load_data()
+labels = load_labels()
+
+features = list(model.feature_names_in_)
+X = data[features]
+
+with st.spinner("Analyzing network traffic..."):
+    predictions = model.predict(X)
+    probabilities = model.predict_proba(X)
+
+classes = list(model.classes_)
+ddos_index = next(
+    (i for i, c in enumerate(classes)
+     if "ddos" in str(c).lower()),
+    None
+)
+
+if ddos_index is None:
+    st.error("DDoS class was not found in the model.")
+    st.stop()
+
+ddos_probability = probabilities[:, ddos_index]
+
+results = pd.DataFrame({
+    "Predicted Label": predictions,
+    "DDoS Probability": ddos_probability
+})
+
+results["Traffic Status"] = np.where(
+    results["Predicted Label"].astype(str).str.lower().str.contains("ddos"),
+    "DDoS Attack",
+    "BENIGN"
+)
+
+total = len(results)
+ddos = (results["Traffic Status"] == "DDoS Attack").sum()
+benign = total - ddos
+attack_rate = ddos / total * 100 if total else 0
+
+# SIDEBAR
+st.sidebar.title("🛡️ Security Center")
+page = st.sidebar.radio(
+    "Navigation",
+    [
+        "Overview",
+        "Attack Analysis",
+        "Network Analysis",
+        "Model Performance",
+        "Export Reports"
+    ]
+)
+
+st.sidebar.divider()
+st.sidebar.success("Random Forest model loaded")
+st.sidebar.write("Dataset: CIC-IDS2017")
+st.sidebar.write(f"Analyzed flows: {total:,}")
+
+# OVERVIEW
+if page == "Overview":
+    st.header("Security Overview")
+
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric("Total Flows", f"{total:,}")
+    c2.metric("DDoS Attacks", f"{ddos:,}")
+    c3.metric("BENIGN Traffic", f"{benign:,}")
+    c4.metric("Attack Rate", f"{attack_rate:.2f}%")
+
+    st.divider()
+    st.subheader("Traffic Distribution")
+
+    distribution = results["Traffic Status"].value_counts()
+    st.bar_chart(distribution)
+
+    st.subheader("DDoS Probability Distribution")
+    st.bar_chart(
+        results["DDoS Probability"].round(1).value_counts().sort_index()
+    )
+
+    st.info("This dashboard analyzes prepared CIC-IDS2017 test traffic.")
+
+# ATTACK ANALYSIS
+elif page == "Attack Analysis":
+    st.header("🚨 DDoS Attack Analysis")
+
+    st.metric("Detected DDoS Flows", f"{ddos:,}")
+
+    attacks = results[
+        results["Traffic Status"] == "DDoS Attack"
+    ].sort_values("DDoS Probability", ascending=False)
+
+    st.subheader("Highest DDoS Probability")
+    st.dataframe(attacks.head(100), use_container_width=True)
+
+    st.subheader("Attack Probability")
+    st.bar_chart(attacks["DDoS Probability"].head(30))
+
+# NETWORK ANALYSIS
+elif page == "Network Analysis":
+    st.header("🌐 Network Traffic Analysis")
+
+    st.write("Selected network features:")
+
+    st.write(", ".join(features))
+
+    port_columns = [
+        c for c in features
+        if "destination port" in c.lower()
+        or "dest port" in c.lower()
+    ]
+
+    if port_columns:
+        port_col = port_columns[0]
+        port_data = X.copy()
+        port_data["Traffic Status"] = results["Traffic Status"].values
+
+        st.subheader("Traffic by Destination Port")
+
+        port_summary = (
+            port_data.groupby(["Traffic Status", port_col])
+            .size()
+            .unstack(fill_value=0)
+        )
+
+        st.bar_chart(port_summary.head(20))
+    else:
+        st.info("Destination Port is not among the selected model features.")
+
+    st.subheader("Network Data Preview")
+    st.dataframe(X.head(50), use_container_width=True)
+
+# MODEL PERFORMANCE
+elif page == "Model Performance":
+    st.header("🤖 Random Forest Model Performance")
+
+    if labels is not None and len(labels) == len(predictions):
+        y_true = labels.iloc[:, 0].astype(str)
+        y_pred = pd.Series(predictions).astype(str)
+
+        accuracy = accuracy_score(y_true, y_pred)
+        precision = precision_score(
+            y_true, y_pred, average="weighted", zero_division=0
+        )
+        recall = recall_score(
+            y_true, y_pred, average="weighted", zero_division=0
+        )
+        f1 = f1_score(
+            y_true, y_pred, average="weighted", zero_division=0
+        )
+
+        a, b, c, d = st.columns(4)
+        a.metric("Accuracy", f"{accuracy * 100:.2f}%")
+        b.metric("Precision", f"{precision * 100:.2f}%")
+        c.metric("Recall", f"{recall * 100:.2f}%")
+        d.metric("F1-Score", f"{f1 * 100:.2f}%")
+
+        st.subheader("Confusion Matrix")
+        cm = confusion_matrix(y_true, y_pred, labels=classes)
+        st.dataframe(
+            pd.DataFrame(cm, index=classes, columns=classes),
+            use_container_width=True
+        )
+    else:
+        st.warning("Test labels are unavailable or do not match the predictions.")
+
+    if hasattr(model, "feature_importances_"):
+        st.subheader("Most Important Features")
+        importance = pd.DataFrame({
+            "Feature": features,
+            "Importance": model.feature_importances_
+        }).sort_values("Importance", ascending=False)
+
+        st.bar_chart(importance.head(15).set_index("Feature"))
+        st.dataframe(importance.head(15), use_container_width=True)
+
+# EXPORT REPORTS
+elif page == "Export Reports":
+    st.header("📥 Export Security Reports")
+
+    st.write("Download the complete prediction results.")
+
+    csv = results.to_csv(index=False).encode("utf-8")
+
+    st.download_button(
+        "⬇️ Download Predictions CSV",
+        data=csv,
+        file_name="ddos_security_predictions.csv",
+        mime="text/csv"
+    )
+
+    st.subheader("Summary")
+    summary = pd.DataFrame({
+        "Metric": ["Total Flows", "DDoS Attacks", "BENIGN Traffic", "Attack Rate"],
+        "Value": [total, ddos, benign, f"{attack_rate:.2f}%"]
+    })
+
+    st.dataframe(summary, use_container_width=True)
+
+st.divider()
+st.caption("DDoS Security Monitor | University Project | CIC-IDS2017")
