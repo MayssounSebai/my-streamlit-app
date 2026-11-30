@@ -145,7 +145,8 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.success(f"{selected_model} model selected")st.sidebar.write("Dataset: CIC-IDS2017")
+st.sidebar.success(f"{selected_model} model selected")
+st.sidebar.write("Dataset: CIC-IDS2017")
 st.sidebar.write(f"Analyzed flows: {total:,}")
 
 # OVERVIEW
