@@ -273,8 +273,7 @@ elif page == "Network Analysis":
 
 # MODEL PERFORMANCE
 elif page == "Model Performance":
-    st.header("🤖 Random Forest Model Performance")
-
+st.header(f"🤖 {selected_model} Model Performance")
     if labels is not None and len(labels) == len(predictions):
         y_true = pd.Series(labels).astype(str).str.strip()
         y_pred = pd.Series(predictions).astype(str).str.strip()
@@ -299,8 +298,7 @@ elif page == "Model Performance":
     else:
         st.warning("Test labels are unavailable or do not match the predictions.")
 
-    if hasattr(model, "feature_importances_"):
-        st.subheader("Most Important Features")
+if hasattr(active_model, "feature_importances_"):        st.subheader("Most Important Features")
         importance = pd.DataFrame({
             "Feature": features,
             "Importance": model.feature_importances_
