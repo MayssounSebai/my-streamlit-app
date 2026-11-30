@@ -81,6 +81,8 @@ if not MODEL_PATH.exists() or not DATA_PATH.exists():
     st.stop()
 
 model = load_model()
+knn_model = load_knn_model()
+
 data = load_data()
 labels = load_labels()
 
