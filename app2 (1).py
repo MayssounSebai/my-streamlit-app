@@ -211,10 +211,13 @@ elif page == "Network Analysis":
 elif page == "Model Performance":
     st.header("🤖 Random Forest Model Performance")
 
+    st.write("Project path:", str(PROJECT))
+    st.write("Label file path:", str(LABEL_PATH))
+    st.write("Label file exists:", LABEL_PATH.exists())
+
     st.write("DEBUG Predictions:", len(predictions))
     st.write("DEBUG Labels:", len(labels) if labels is not None else "Not loaded")
     st.write("DEBUG Label type:", type(labels))
-
     if labels is not None and len(labels) == len(predictions):
         y_true = pd.Series(labels).astype(str).str.strip()
         y_pred = pd.Series(predictions).astype(str).str.strip()
