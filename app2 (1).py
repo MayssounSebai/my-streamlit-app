@@ -275,7 +275,7 @@ elif page == "Network Analysis":
 
 # MODEL PERFORMANCE
 elif page == "Model Performance":
-st.header(f"🤖 {selected_model} Model Performance")
+    st.header(f"🤖 {selected_model} Model Performance")
     if labels is not None and len(labels) == len(predictions):
         y_true = pd.Series(labels).astype(str).str.strip()
         y_pred = pd.Series(predictions).astype(str).str.strip()
