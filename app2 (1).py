@@ -74,8 +74,7 @@ def load_labels():
         return df["Label"].astype(str).str.strip()
     return None
 st.title("🛡️ DDoS Security Monitor")
-st.caption("Advanced Network Traffic Analysis | Random Forest | CIC-IDS2017")
-
+st.caption(f"Advanced Network Traffic Analysis | {selected_model} | CIC-IDS2017")
 if not MODEL_PATH.exists() or not DATA_PATH.exists():
     st.error("Model or test dataset not found. Please check the project files.")
     st.stop()
@@ -145,8 +144,7 @@ page = st.sidebar.radio(
 )
 
 st.sidebar.divider()
-st.sidebar.success("Random Forest model loaded")
-st.sidebar.write("Dataset: CIC-IDS2017")
+st.sidebar.success(f"{selected_model} model selected")st.sidebar.write("Dataset: CIC-IDS2017")
 st.sidebar.write(f"Analyzed flows: {total:,}")
 
 # OVERVIEW
