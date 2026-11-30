@@ -206,27 +206,23 @@ elif page == "Network Analysis":
     st.subheader("Network Data Preview")
     st.dataframe(X.head(50), use_container_width=True)
 
+
 # MODEL PERFORMANCE
 elif page == "Model Performance":
     st.header("🤖 Random Forest Model Performance")
+
     st.write("DEBUG Predictions:", len(predictions))
-st.write("DEBUG Labels:", len(labels) if labels is not None else "Not loaded")
-st.write("DEBUG Label type:", type(labels))
+    st.write("DEBUG Labels:", len(labels) if labels is not None else "Not loaded")
+    st.write("DEBUG Label type:", type(labels))
 
     if labels is not None and len(labels) == len(predictions):
-        y_true = labels.iloc[:, 0].astype(str)
-        y_pred = pd.Series(predictions).astype(str)
+        y_true = pd.Series(labels).astype(str).str.strip()
+        y_pred = pd.Series(predictions).astype(str).str.strip()
 
         accuracy = accuracy_score(y_true, y_pred)
-        precision = precision_score(
-            y_true, y_pred, average="weighted", zero_division=0
-        )
-        recall = recall_score(
-            y_true, y_pred, average="weighted", zero_division=0
-        )
-        f1 = f1_score(
-            y_true, y_pred, average="weighted", zero_division=0
-        )
+        precision = precision_score(y_true, y_pred, average="weighted", zero_division=0)
+        recall = recall_score(y_true, y_pred, average="weighted", zero_division=0)
+        f1 = f1_score(y_true, y_pred, average="weighted", zero_division=0)
 
         a, b, c, d = st.columns(4)
         a.metric("Accuracy", f"{accuracy * 100:.2f}%")
@@ -253,10 +249,10 @@ st.write("DEBUG Label type:", type(labels))
         st.bar_chart(importance.head(15).set_index("Feature"))
         st.dataframe(importance.head(15), use_container_width=True)
 
+
 # EXPORT REPORTS
 elif page == "Export Reports":
     st.header("📥 Export Security Reports")
-
     st.write("Download the complete prediction results.")
 
     csv = results.to_csv(index=False).encode("utf-8")
