@@ -19,10 +19,12 @@ st.set_page_config(
 
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
+
 MODEL_PATH = PROJECT / "models" / "random_forest_cicids2017.joblib"
+KNN_MODEL_PATH = PROJECT / "models" / "knn_cicids2017_small.joblib"
+
 DATA_PATH = PROJECT / "results" / "X_test_reduced.csv"
 LABEL_PATH = PROJECT / "results" / "y_test.csv"
-
 # DARK CYBERSECURITY DESIGN
 st.markdown("""
 <style>
