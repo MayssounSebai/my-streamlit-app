@@ -301,7 +301,6 @@ elif page == "Model Performance":
         )
     else:
         st.warning("Test labels are unavailable or do not match the predictions.")
-
     if hasattr(active_model, "feature_importances_"):
         st.subheader("Most Important Features")
         importance = pd.DataFrame({
