@@ -75,7 +75,7 @@ def load_labels():
         return df["Label"].astype(str).str.strip()
     return None
 st.title("🛡️ DDoS Security Monitor")
-st.caption(f"Advanced Network Traffic Analysis | {selected_model} | CIC-IDS2017")
+st.caption("Advanced Network Traffic Analysis | CIC-IDS2017")
 if not MODEL_PATH.exists() or not DATA_PATH.exists():
     st.error("Model or test dataset not found. Please check the project files.")
     st.stop()
