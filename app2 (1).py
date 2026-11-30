@@ -300,15 +300,15 @@ elif page == "Model Performance":
     else:
         st.warning("Test labels are unavailable or do not match the predictions.")
 
-if hasattr(active_model, "feature_importances_"):        st.subheader("Most Important Features")
+    if hasattr(active_model, "feature_importances_"):
+        st.subheader("Most Important Features")
         importance = pd.DataFrame({
             "Feature": features,
-            "Importance": model.feature_importances_
+            "Importance": active_model.feature_importances_
         }).sort_values("Importance", ascending=False)
 
         st.bar_chart(importance.head(15).set_index("Feature"))
         st.dataframe(importance.head(15), use_container_width=True)
-
 
 # EXPORT REPORTS
 elif page == "Export Reports":
