@@ -59,6 +59,9 @@ div[data-testid="stMetricValue"] {
 @st.cache_resource
 def load_model():
     return joblib.load(MODEL_PATH)
+ @st.cache_resource
+def load_knn_model():
+    return joblib.load(KNN_MODEL_PATH)
 
 @st.cache_data
 def load_data():
