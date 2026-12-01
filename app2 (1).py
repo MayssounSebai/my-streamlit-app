@@ -16,7 +16,36 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide"
 )
+st.markdown("""
+<style>
+.stApp {
+    background-color: #0b1120;
+    color: #e2e8f0;
+}
 
+[data-testid="stSidebar"] {
+    background-color: #111827;
+}
+
+h1, h2, h3 {
+    color: #38bdf8 !important;
+}
+
+div[data-testid="stMetric"] {
+    background-color: #172033;
+    border: 1px solid #26364f;
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.stButton button {
+    background-color: #16a34a;
+    color: white;
+    border-radius: 8px;
+    border: none;
+}
+</style>
+""", unsafe_allow_html=True)
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
 
