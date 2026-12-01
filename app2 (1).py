@@ -124,7 +124,7 @@ def run_detection(model_name):
 
     return predictions, probabilities
     
- with st.spinner(f"Analyzing network traffic using {selected_model}..."):
+with st.spinner(f"Analyzing network traffic using {selected_model}..."):
     predictions, probabilities = run_detection(selected_model)
 
 classes = list(active_model.classes_)
