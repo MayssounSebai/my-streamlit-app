@@ -81,7 +81,6 @@ if not MODEL_PATH.exists() or not DATA_PATH.exists():
     st.stop()
 
 model = load_model()
-knn_model = load_knn_model()
 
 data = load_data()
 labels = load_labels()
@@ -97,8 +96,8 @@ selected_model = st.sidebar.selectbox(
 if selected_model == "Random Forest":
     active_model = model
 else:
+    knn_model = load_knn_model()
     active_model = knn_model
-
 with st.spinner(f"Analyzing network traffic using {selected_model}..."):
     predictions = active_model.predict(X)
     probabilities = active_model.predict_proba(X)
