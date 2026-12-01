@@ -103,7 +103,7 @@ with st.spinner(f"Analyzing network traffic using {selected_model}..."):
     predictions = active_model.predict(X)
     probabilities = active_model.predict_proba(X)
 
-classes = list(model.classes_)
+classes = list(active_model.classes_)
 ddos_index = next(
     (i for i, c in enumerate(classes)
      if "ddos" in str(c).lower()),
