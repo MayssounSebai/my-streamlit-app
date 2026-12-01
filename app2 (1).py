@@ -97,6 +97,7 @@ if selected_model == "Random Forest":
     active_model = model
 else:
     knn_model = load_knn_model()
+    knn_model.named_steps["knn"].n_jobs = 1
     active_model = knn_model
 with st.spinner(f"Analyzing network traffic using {selected_model}..."):
     predictions = active_model.predict(X)
