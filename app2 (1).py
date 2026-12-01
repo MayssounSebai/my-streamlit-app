@@ -99,23 +99,33 @@ else:
     knn_model = load_knn_model()
     knn_model.named_steps["knn"].n_jobs = 1
     active_model = knn_model
-with st.spinner(f"Analyzing network traffic using {selected_model}..."):
-    if selected_model == "KNN":
+@st.cache_data
+def run_detection(model_name):
+    if model_name == "Random Forest":
+        detection_model = load_model()
+    else:
+        detection_model = load_knn_model()
+        detection_model.named_steps["knn"].n_jobs = 1
+
+    if model_name == "KNN":
         prediction_batches = []
         probability_batches = []
 
         for start in range(0, len(X), 1000):
             batch = X.iloc[start:start + 1000]
-
-            prediction_batches.append(active_model.predict(batch))
-            probability_batches.append(active_model.predict_proba(batch))
+            prediction_batches.append(detection_model.predict(batch))
+            probability_batches.append(detection_model.predict_proba(batch))
 
         predictions = np.concatenate(prediction_batches)
         probabilities = np.vstack(probability_batches)
-
     else:
-        predictions = active_model.predict(X)
-        probabilities = active_model.predict_proba(X)
+        predictions = detection_model.predict(X)
+        probabilities = detection_model.predict_proba(X)
+
+    return predictions, probabilities
+    
+ with st.spinner(f"Analyzing network traffic using {selected_model}..."):
+    predictions, probabilities = run_detection(selected_model)
 
 classes = list(active_model.classes_)
 ddos_index = next(
