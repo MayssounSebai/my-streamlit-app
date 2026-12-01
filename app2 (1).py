@@ -18,9 +18,10 @@ st.set_page_config(
 )
 st.markdown("""
 <style>
-.stApp {
-    background-color: #0b1120;
-    color: #e2e8f0;
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background-color: #0b1120 !important;
+    color: #e2e8f0 !important;
 }
 
 [data-testid="stSidebar"] {
