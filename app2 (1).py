@@ -1,5 +1,6 @@
 
 import streamlit as st
+from supabase import create_client
 import streamlit_authenticator as stauth
 import sqlite3
 import pandas as pd
@@ -17,6 +18,10 @@ st.set_page_config(
     page_title="DDoS Security Monitor",
     page_icon="🛡️",
     layout="wide"
+)
+supabase = create_client(
+    st.secrets["supabase"]["url"],
+    st.secrets["supabase"]["key"]
 )
 st.markdown("""
 <style>
