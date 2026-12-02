@@ -277,7 +277,7 @@ if page == "Overview":
     st.divider()
     st.subheader("Traffic Distribution")
 
-       distribution = results["Traffic Status"].value_counts()
+    distribution = results["Traffic Status"].value_counts()
 
     st.bar_chart(
         distribution,
