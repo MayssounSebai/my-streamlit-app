@@ -82,6 +82,40 @@ div[data-testid="stMetric"] [data-testid="stMetricValue"] {
 }
 </style>
 """, unsafe_allow_html=True)
+# USER LOGIN
+if "profile" not in st.session_state:
+    st.title("🛡️ DDoS Security Monitor")
+    st.subheader("Login")
+
+    with st.form("login_form"):
+        email = st.text_input("Email")
+        password = st.text_input("Password", type="password")
+        login_button = st.form_submit_button("Login")
+
+    if login_button:
+        try:
+            result = supabase.auth.sign_in_with_password({
+                "email": email,
+                "password": password
+            })
+
+            profile_result = supabase.table("profiles").select(
+                "*"
+            ).eq("auth_user_id", str(result.user.id)).single().execute()
+
+            profile = profile_result.data
+
+            if profile and profile["is_active"]:
+                st.session_state["profile"] = profile
+                st.success("Login successful!")
+                st.rerun()
+            else:
+                st.error("Your account is inactive.")
+
+        except Exception:
+            st.error("Login failed. Please check your email and password.")
+
+    st.stop()
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
 
