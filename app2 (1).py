@@ -277,27 +277,11 @@ if page == "Overview":
     st.divider()
     st.subheader("Traffic Distribution")
 
-    distribution = results["Traffic Status"].value_counts()
+       distribution = results["Traffic Status"].value_counts()
 
-    st.plotly_chart(
-        {
-            "data": [{
-                "type": "pie",
-                "labels": distribution.index.tolist(),
-                "values": distribution.values.tolist(),
-                "hole": 0.55,
-                "marker": {
-                    "colors": ["#a855f7", "#2e1065"]
-                }
-            }],
-            "layout": {
-                "title": "Network Traffic Distribution",
-                "paper_bgcolor": "#10091f",
-                "plot_bgcolor": "#10091f",
-                "font": {"color": "#e9d5ff"},
-                "showlegend": True
-            }
-        },
+    st.bar_chart(
+        distribution,
+        color="#a855f7",
         use_container_width=True
     )
 
