@@ -192,6 +192,7 @@ st.sidebar.title("🛡️ Security Center")
 page = st.sidebar.radio(
     "Navigation",
     [
+        "SOC Dashboard",
         "Overview",
         "Attack Analysis",
         "Network Analysis",
@@ -204,11 +205,32 @@ st.sidebar.divider()
 st.sidebar.success(f"{selected_model} model selected")
 st.sidebar.write("Dataset: CIC-IDS2017")
 st.sidebar.write(f"Analyzed flows: {total:,}")
+# SOC DASHBOARD
+if page == "SOC Dashboard":
+    st.header("🛡️ Security Operations Center")
+    st.caption("CIC-IDS2017 | Network Threat Monitoring")
 
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Network Flows", f"{total:,}")
+    col2.metric("Detected Threats", f"{ddos:,}")
+    col3.metric("Normal Traffic", f"{benign:,}")
+    col4.metric("Threat Rate", f"{attack_rate:.2f}%")
+
+    st.divider()
+
+    st.subheader("Threat Distribution")
+    st.bar_chart(results["Traffic Status"].value_counts())
+
+    st.subheader("High-Risk Network Traffic")
+    high_risk = results[
+        results["DDoS Probability"] >= 0.90
+    ].sort_values("DDoS Probability", ascending=False)
+
+    st.dataframe(high_risk.head(20), use_container_width=True)
 # OVERVIEW
 if page == "Overview":
     st.header("Security Overview")
-
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total Flows", f"{total:,}")
     c2.metric("DDoS Attacks", f"{ddos:,}")
