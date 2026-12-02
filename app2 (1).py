@@ -260,21 +260,60 @@ if page == "SOC Dashboard":
 if page == "Overview":
     st.header("Security Overview")
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Flows", f"{total:,}")
-    c2.metric("DDoS Attacks", f"{ddos:,}")
-    c3.metric("BENIGN Traffic", f"{benign:,}")
-    c4.metric("Attack Rate", f"{attack_rate:.2f}%")
+
+with c1:
+    st.metric("🌐 Total Flows", f"{total:,}")
+
+with c2:
+    st.metric("🚨 DDoS Attacks", f"{ddos:,}")
+
+with c3:
+    st.metric("🟢 BENIGN Traffic", f"{benign:,}")
+
+with c4:
+    st.metric("⚡ Attack Rate", f"{attack_rate:.2f}%")
 
     st.divider()
     st.subheader("Traffic Distribution")
 
     distribution = results["Traffic Status"].value_counts()
-    st.bar_chart(distribution)
 
-    st.subheader("DDoS Probability Distribution")
-    st.bar_chart(
-        results["DDoS Probability"].round(1).value_counts().sort_index()
-    )
+st.plotly_chart(
+    {
+        "data": [{
+            "type": "pie",
+            "labels": distribution.index.tolist(),
+            "values": distribution.values.tolist(),
+            "hole": 0.55,
+            "marker": {
+                "colors": ["#a855f7", "#2e1065"]
+            }
+        }],
+        "layout": {
+            "title": "Network Traffic Distribution",
+            "paper_bgcolor": "#10091f",
+            "plot_bgcolor": "#10091f",
+            "font": {"color": "#e9d5ff"},
+            "showlegend": True
+        }
+    },
+    use_container_width=True
+)
+
+   st.subheader("⚡ DDoS Probability Distribution")
+
+probability_distribution = (
+    results["DDoS Probability"]
+    .round(1)
+    .value_counts()
+    .sort_index()
+)
+
+st.line_chart(
+    probability_distribution,
+    color="#a855f7",
+    use_container_width=True
+)
 
     st.info("This dashboard analyzes prepared CIC-IDS2017 test traffic.")
 
