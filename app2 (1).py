@@ -112,8 +112,8 @@ if "profile" not in st.session_state:
             else:
                 st.error("Your account is inactive.")
 
-        except Exception:
-            st.error("Login failed. Please check your email and password.")
+        except Exception as e:
+            st.error(f"Login error: {e}")
 
     st.stop()
 # PROJECT FILES
