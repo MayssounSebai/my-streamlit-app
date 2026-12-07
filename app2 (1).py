@@ -118,7 +118,7 @@ if "profile" not in st.session_state:
     st.stop()
 # LOGGED-IN USER INFO
 profile = st.session_state["profile"]
-
+user_role = profile.get("role", "Employee").strip().lower()
 with st.sidebar:
     st.markdown("### 👤 Account")
     st.write(f"**Name:** {profile.get('full_name') or profile.get('username', 'User')}")
@@ -270,9 +270,9 @@ attack_rate = ddos / total * 100 if total else 0
 # SIDEBAR
 st.sidebar.title("🛡️ Security Center")
 
-page = st.sidebar.radio(
-    "Navigation",
-    [
+# ROLE-BASED NAVIGATION
+if user_role == "director":
+    allowed_pages = [
         "SOC Dashboard",
         "Overview",
         "Attack Analysis",
@@ -280,7 +280,29 @@ page = st.sidebar.radio(
         "Model Performance",
         "Export Reports"
     ]
-)
+
+elif user_role == "admin":
+    allowed_pages = [
+        "SOC Dashboard",
+        "Overview",
+        "Attack Analysis",
+        "Network Analysis",
+        "Model Performance",
+        "Export Reports"
+    ]
+
+elif user_role == "employee":
+    allowed_pages = [
+        "Overview",
+        "Attack Analysis",
+        "Network Analysis"
+    ]
+
+else:
+    st.error("Your account does not have an authorized role.")
+    st.stop()
+
+page = st.sidebar.radio("Navigation", allowed_pages)
 
 st.sidebar.divider()
 st.sidebar.success(f"{selected_model} model selected")
