@@ -315,7 +315,7 @@ st.sidebar.success(f"{selected_model} model selected")
 st.sidebar.write("Dataset: CIC-IDS2017")
 st.sidebar.write(f"Analyzed flows: {total:,}")
 # SOC DASHBOARD
-if page == "SOC Dashboard":
+if page == "SOC Dashboard" and user_role in ["director", "admin"]:
     st.header("🛡️ Security Operations Center")
     st.caption("CIC-IDS2017 | Network Threat Monitoring")
 
@@ -485,7 +485,7 @@ elif page == "Network Analysis":
 
 
 # MODEL PERFORMANCE
-elif page == "Model Performance":
+elif page == "Model Performance" and user_role in ["director", "admin"]:
     st.header(f"🤖 {selected_model} Model Performance")
     if labels is not None and len(labels) == len(predictions):
         y_true = pd.Series(labels).astype(str).str.strip()
@@ -521,7 +521,7 @@ elif page == "Model Performance":
         st.dataframe(importance.head(15), use_container_width=True)
 
 # EXPORT REPORTS
-elif page == "Export Reports":
+elif page == "Export Reports" and user_role in ["director", "admin"]:
     st.header("📥 Export Security Reports")
     st.write("Download the complete prediction results.")
 
