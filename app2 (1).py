@@ -539,14 +539,15 @@ elif page == "Export Reports":
         "Metric": ["Total Flows", "DDoS Attacks", "BENIGN Traffic", "Attack Rate"],
         "Value": [total, ddos, benign, f"{attack_rate:.2f}%"]
     })
+    st.dataframe(summary, use_container_width=True)
     # USER MANAGEMENT - DIRECTOR ONLY
 elif page == "User Management" and user_role == "director":
 
     st.header("👥 User Management")
     st.write("Manage registered user accounts.")
 
-users_result = supabase_admin.table("profiles").select(
-"auth_user_id, username, full_name, email, role, is_active"
+    users_result = supabase_admin.table("profiles").select(
+        "auth_user_id, username, full_name, email, role, is_active"
     ).execute()
 
     users = users_result.data
@@ -583,7 +584,6 @@ users_result = supabase_admin.table("profiles").select(
     else:
         st.info("No users found.")
 
-    st.dataframe(summary, use_container_width=True)
 
 st.divider()
 st.caption("DDoS Security Monitor | University Project | CIC-IDS2017")
