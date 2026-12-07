@@ -629,7 +629,7 @@ elif page == "User Management" and user_role == "director":
             except Exception as e:
                 st.error(f"Email update failed: {e}")
    
-        else:
+    else:
         st.info("No users found.")
 
     st.divider()
