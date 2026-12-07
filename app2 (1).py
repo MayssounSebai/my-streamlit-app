@@ -23,6 +23,11 @@ supabase = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["key"]
 )
+# SUPABASE ADMIN CLIENT
+supabase_admin = create_client(
+    st.secrets["supabase"]["url"],
+    st.secrets["supabase"]["admin_key"]
+)
 st.markdown("""
 <style>
 .stApp,
