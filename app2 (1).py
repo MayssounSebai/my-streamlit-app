@@ -116,6 +116,18 @@ if "profile" not in st.session_state:
             st.error(f"Login error: {e}")
 
     st.stop()
+# LOGGED-IN USER INFO
+profile = st.session_state["profile"]
+
+with st.sidebar:
+    st.markdown("### 👤 Account")
+    st.write(f"**Name:** {profile.get('full_name') or profile.get('username', 'User')}")
+    st.write(f"**Role:** {profile.get('role', 'User')}")
+
+    if st.button("Logout", use_container_width=True):
+        supabase.auth.sign_out()
+        st.session_state.pop("profile", None)
+        st.rerun()
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
 
