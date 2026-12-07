@@ -657,7 +657,7 @@ elif page == "User Management" and user_role == "director":
                 new_auth_user = supabase_admin.auth.admin.create_user({
                     "email": new_user_email,
                     "password": new_user_password,
-                    "email_confirm": False
+                    "email_confirm": True
                 })
 
                 new_auth_user_id = new_auth_user.user.id
