@@ -628,10 +628,54 @@ elif page == "User Management" and user_role == "director":
                 st.info("The user may need to confirm the new email.")
             except Exception as e:
                 st.error(f"Email update failed: {e}")
-
-    else:
+   
+        else:
         st.info("No users found.")
 
+    st.divider()
+    st.subheader("Create New User")
+    new_full_name = st.text_input("Full Name", key="new_full_name")
+    new_username = st.text_input("Username", key="new_username")
+    new_user_email = st.text_input("Email Address", key="new_user_email")
+    new_user_password = st.text_input(
+        "Password",
+        type="password",
+        key="new_user_password"
+    )
 
+    new_user_role = st.selectbox(
+        "Assign Role",
+        ["Admin", "Employee"],
+        key="new_user_role"
+    )
+    if st.button("Create User Account"):
+        if not new_full_name or not new_username or not new_user_email or not new_user_password:
+            st.error("Please fill in all fields.")
+        else:
+            try:
+                st.info("Creating user account...")
+                new_auth_user = supabase_admin.auth.admin.create_user({
+                    "email": new_user_email,
+                    "password": new_user_password,
+                    "email_confirm": False
+                })
+
+                new_auth_user_id = new_auth_user.user.id
+
+                supabase_admin.table("profiles").insert({
+                    "auth_user_id": new_auth_user_id,
+                    "username": new_username,
+                    "full_name": new_full_name,
+                    "email": new_user_email,
+                    "role": new_user_role,
+                    "is_active": True
+                }).execute()
+
+                st.success("User account created successfully!")
+                st.rerun()
+
+            except Exception as e:
+                st.error(f"Account creation failed: {e}")
+                
 st.divider()
 st.caption("DDoS Security Monitor | University Project | CIC-IDS2017")
