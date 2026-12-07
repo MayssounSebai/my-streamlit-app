@@ -545,8 +545,8 @@ elif page == "User Management" and user_role == "director":
     st.header("👥 User Management")
     st.write("Manage registered user accounts.")
 
-    users_result = supabase.table("profiles").select(
-        "auth_user_id, username, full_name, email, role, is_active"
+users_result = supabase_admin.table("profiles").select(
+"auth_user_id, username, full_name, email, role, is_active"
     ).execute()
 
     users = users_result.data
