@@ -283,7 +283,8 @@ if user_role == "director":
         "Attack Analysis",
         "Network Analysis",
         "Model Performance",
-        "Export Reports"
+        "Export Reports",
+        "User Management"
     ]
 
 elif user_role == "admin":
@@ -538,6 +539,49 @@ elif page == "Export Reports":
         "Metric": ["Total Flows", "DDoS Attacks", "BENIGN Traffic", "Attack Rate"],
         "Value": [total, ddos, benign, f"{attack_rate:.2f}%"]
     })
+    # USER MANAGEMENT - DIRECTOR ONLY
+elif page == "User Management" and user_role == "director":
+
+    st.header("👥 User Management")
+    st.write("Manage registered user accounts.")
+
+    users_result = supabase.table("profiles").select(
+        "auth_user_id, username, full_name, email, role, is_active"
+    ).execute()
+
+    users = users_result.data
+
+    if users:
+        st.dataframe(
+            users,
+            use_container_width=True
+        )
+
+        selected_user = st.selectbox(
+            "Select a user",
+            users,
+            format_func=lambda u: f"{u['full_name']} ({u['email']})"
+        )
+
+        new_email = st.text_input(
+            "New login email",
+            value=selected_user["email"]
+        )
+
+        if st.button("Update Login Email"):
+            try:
+                supabase_admin.auth.admin.update_user_by_id(
+                    selected_user["auth_user_id"],
+                    {"email": new_email}
+                )
+
+                st.success("Email update submitted successfully.")
+                st.info("The user may need to confirm the new email.")
+            except Exception as e:
+                st.error(f"Email update failed: {e}")
+
+    else:
+        st.info("No users found.")
 
     st.dataframe(summary, use_container_width=True)
 
