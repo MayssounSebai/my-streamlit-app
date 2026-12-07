@@ -563,7 +563,55 @@ elif page == "User Management" and user_role == "director":
             users,
             format_func=lambda u: f"{u['full_name']} ({u['email']})"
         )
+        st.subheader("Account Status")
 
+        new_status = st.selectbox(
+            "Choose account status",
+            ["Active", "Inactive"],
+            index=0 if selected_user["is_active"] else 1
+        )
+        if st.button("Update Account Status"):
+            if selected_user["auth_user_id"] == profile["auth_user_id"]:
+                st.error("You cannot change your own account status.")
+            else:
+                try:
+                    supabase_admin.table("profiles").update(
+                        {"is_active": new_status == "Active"}
+                    ).eq(
+                        "auth_user_id",
+                        selected_user["auth_user_id"]
+                    ).execute()
+
+                    st.success("Account status updated successfully!")
+                    st.rerun()
+
+                except Exception as e:
+                    st.error(f"Status update failed: {e}")
+                    
+        st.subheader("User Role")
+        new_role = st.selectbox(
+            "Choose user role",
+            ["Admin", "Employee"],
+            index=0 if selected_user["role"] == "Admin" else 1
+        )
+
+        if st.button("Update Role"):
+            if selected_user["auth_user_id"] == profile["auth_user_id"]:
+                st.error("You cannot change your own role.")
+            else:
+                try:
+                    supabase_admin.table("profiles").update(
+                        {"role": new_role}
+                    ).eq(
+                        "auth_user_id",
+                        selected_user["auth_user_id"]
+                    ).execute()
+
+                    st.success("User role updated successfully!")
+                    st.rerun()
+
+                except Exception as e:
+                    st.error(f"Role update failed: {e}")          
         new_email = st.text_input(
             "New login email",
             value=selected_user["email"]
