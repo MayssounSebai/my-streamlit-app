@@ -123,7 +123,22 @@ if "profile" not in st.session_state:
     st.stop()
 # LOGGED-IN USER INFO
 profile = st.session_state["profile"]
+
+# CHECK ACCOUNT STATUS ON EVERY APP RUN
+active_result = supabase_admin.table("profiles").select(
+    "is_active"
+).eq(
+    "auth_user_id", profile["auth_user_id"]
+).execute()
+
+if not active_result.data or not active_result.data[0]["is_active"]:
+    supabase.auth.sign_out()
+    st.session_state.pop("profile", None)
+    st.error("Your account is inactive. Please contact the Director.")
+    st.stop()
+
 user_role = profile.get("role", "Employee").strip().lower()
+
 with st.sidebar:
     st.markdown("### 👤 Account")
     st.write(f"**Name:** {profile.get('full_name') or profile.get('username', 'User')}")
