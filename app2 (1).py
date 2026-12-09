@@ -1,4 +1,4 @@
-
+import plotly.express as px
 import streamlit as st
 from supabase import create_client
 import streamlit_authenticator as stauth
@@ -329,9 +329,11 @@ st.sidebar.divider()
 st.sidebar.success(f"{selected_model} model selected")
 st.sidebar.write("Dataset: CIC-IDS2017")
 st.sidebar.write(f"Analyzed flows: {total:,}")
+
 # SOC DASHBOARD
 if page == "SOC Dashboard" and user_role in ["director", "admin"]:
     st.header("🛡️ Security Operations Center")
+    st.write(results.columns.tolist())
     st.caption("CIC-IDS2017 | Network Threat Monitoring")
 
     col1, col2, col3, col4 = st.columns(4)
@@ -343,15 +345,64 @@ if page == "SOC Dashboard" and user_role in ["director", "admin"]:
 
     st.divider()
 
-    st.subheader("Threat Distribution")
-    st.bar_chart(results["Traffic Status"].value_counts())
+    st.subheader("Traffic Distribution")
+
+    traffic_counts = (
+        results["Traffic Status"]
+        .value_counts()
+        .rename_axis("Traffic Status")
+        .reset_index(name="Count")
+    )
+
+    fig_donut = px.pie(
+        traffic_counts,
+        names="Traffic Status",
+        values="Count",
+        hole=0.55,
+        title="Normal vs Malicious Traffic"
+    )
+
+    fig_donut.update_layout(
+        template="plotly_dark",
+        legend_title="Traffic Type"
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.plotly_chart(fig_donut, use_container_width=True)
+
+    with col2:
+        st.subheader("Attack Distribution")
+
+        attack_counts = results[
+            results["Traffic Status"] != "BENIGN"
+        ]["Traffic Status"].value_counts().reset_index()
+
+        attack_counts.columns = ["Attack Type", "Count"]
+
+        fig_bar = px.bar(
+            attack_counts,
+            x="Attack Type",
+            y="Count",
+            color="Attack Type",
+            title="Detected Attack Types"
+        )
+
+        fig_bar.update_layout(template="plotly_dark")
+
+        st.plotly_chart(fig_bar, use_container_width=True)
+
+    st.divider()
 
     st.subheader("High-Risk Network Traffic")
+
     high_risk = results[
         results["DDoS Probability"] >= 0.90
     ].sort_values("DDoS Probability", ascending=False)
 
     st.dataframe(high_risk.head(20), use_container_width=True)
+
 # OVERVIEW
 if page == "Overview":
     st.header("Security Overview")
