@@ -19,6 +19,58 @@ st.set_page_config(
     page_icon="🛡️",
     layout="wide"
 )
+
+st.markdown("""
+<style>
+    /* Main application background */
+    .stApp {
+        background-color: #F4EFEA;
+        color: #1F3BC6;
+    }
+
+    /* Main headings */
+    h1, h2, h3 {
+        color: #1F3BC6 !important;
+    }
+
+    /* Sidebar */
+    [data-testid="stSidebar"] {
+        background-color: #1F3BC6;
+    }
+
+    [data-testid="stSidebar"] * {
+        color: #F4EFEA;
+    }
+
+    /* Buttons */
+    .stButton > button {
+        background-color: #1F85C6;
+        color: #F4EFEA;
+        border: none;
+        border-radius: 8px;
+    }
+
+    .stButton > button:hover {
+        background-color: #C6601F;
+        color: #F4EFEA;
+        border: none;
+    }
+
+    /* Metric cards */
+    [data-testid="stMetric"] {
+        background-color: #FFFFFF;
+        padding: 18px;
+        border-radius: 12px;
+        border-left: 5px solid #1F85C6;
+    }
+
+    /* Dividers */
+    hr {
+        border-color: #1F85C6;
+    }
+</style>
+""", unsafe_allow_html=True)
+
 supabase = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["key"]
