@@ -64,6 +64,7 @@ if "profile" not in st.session_state and not st.session_state.get("logged_out"):
             pass  # expired or invalid token: show the login form
 
 if "profile" not in st.session_state:
+
     if st.session_state.get("logged_out"):
         cookies.set(COOKIE, "", max_age=0)
 
@@ -77,13 +78,50 @@ if "profile" not in st.session_state:
 
     if login_button:
         try:
-            result = supabase.auth.sign_in_with_password(
-                {"email": email, "password": password}
+            if not email or not password:
+                st.warning("Please enter your email and password.")
+                st.stop()
+
+            # Authenticate with Supabase
+            auth_response = supabase.auth.sign_in_with_password({
+                "email": email.strip(),
+                "password": password
+            })
+
+            # Verify authentication response
+            if not auth_response.user:
+                st.error("Authentication failed.")
+                st.stop()
+
+            user_id = str(auth_response.user.id)
+
+            # Retrieve user profile
+            profile_response = (
+                supabase.table("profiles")
+                .select("*")
+                .eq("auth_user_id", user_id)
+                .maybe_single()
+                .execute()
             )
-            if start_session(result):
-                st.rerun()
-            else:
+
+            profile = profile_response.data
+
+            if not profile:
+                supabase.auth.sign_out()
+                st.error("No profile found for this account.")
+                st.stop()
+
+            if not profile.get("is_active", False):
+                supabase.auth.sign_out()
                 st.error("Your account is inactive.")
+                st.stop()
+
+            # Save authenticated profile
+            st.session_state["profile"] = profile
+
+            st.success("Login successful!")
+            st.rerun()
+
         except Exception as e:
             st.error(f"Login error: {e}")
 
