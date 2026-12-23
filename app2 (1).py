@@ -20,51 +20,46 @@ st.set_page_config(
     layout="wide"
 )
 
+
 st.markdown("""
 <style>
-    /* Main application background */
-    .stApp {
-        background-color: #F4EFEA;
-        color: #1F3BC6;
+    .stApp,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stMain"] {
+        background-color: #F4EFEA !important;
+        color: #1F3BC6 !important;
     }
 
-    /* Main headings */
     h1, h2, h3 {
         color: #1F3BC6 !important;
     }
 
-    /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #1F3BC6;
+        background-color: #1F3BC6 !important;
     }
 
     [data-testid="stSidebar"] * {
-        color: #F4EFEA;
+        color: #F4EFEA !important;
     }
 
-    /* Buttons */
     .stButton > button {
-        background-color: #1F85C6;
-        color: #F4EFEA;
-        border: none;
+        background-color: #1F85C6 !important;
+        color: #F4EFEA !important;
         border-radius: 8px;
+        border: none;
     }
 
     .stButton > button:hover {
-        background-color: #C6601F;
-        color: #F4EFEA;
-        border: none;
+        background-color: #C6601F !important;
     }
 
-    /* Metric cards */
     [data-testid="stMetric"] {
-        background-color: #FFFFFF;
+        background-color: #FFFFFF !important;
         padding: 18px;
         border-radius: 12px;
         border-left: 5px solid #1F85C6;
     }
 
-    /* Dividers */
     hr {
         border-color: #1F85C6;
     }
