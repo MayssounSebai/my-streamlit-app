@@ -23,35 +23,6 @@ MODEL_PATH = PROJECT / "models" / "random_forest_cicids2017.joblib"
 DATA_PATH = PROJECT / "results" / "X_test_reduced.csv"
 LABEL_PATH = PROJECT / "results" / "y_test.csv"
 
-# DARK CYBERSECURITY DESIGN
-st.markdown("""
-<style>
-.stApp {
-    background-color: #0b1220;
-    color: #e2e8f0;
-}
-section[data-testid="stSidebar"] {
-    background-color: #111c30;
-}
-h1, h2, h3 {
-    color: #38bdf8 !important;
-}
-div[data-testid="stMetric"] {
-    background: #14243a;
-    padding: 18px;
-    border: 1px solid #23415e;
-    border-radius: 12px;
-}
-div[data-testid="stMetricValue"] {
-    color: #38bdf8;
-}
-.stButton button {
-    background-color: #0284c7;
-    color: white;
-    border-radius: 8px;
-}
-</style>
-""", unsafe_allow_html=True)
 
 # LOAD DATA
 @st.cache_resource
