@@ -46,7 +46,6 @@ def start_session(result):
     st.session_state["profile"] = profile
     st.session_state["new_token"] = result.session.refresh_token
     st.session_state.pop("logged_out", None)
-    st.session_state["logged_out"] = True
     return True
 
 # Restore the login after a refresh
@@ -113,7 +112,6 @@ with st.sidebar:
     if st.button("Logout", use_container_width=True):
         supabase.auth.sign_out()
         st.session_state.pop("profile", None)
-        st.session_state["logged_out"] = True
         st.rerun()
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
