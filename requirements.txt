@@ -4,5 +4,6 @@ streamlit-authenticator
 pandas
 numpy
 scikit-learn
-joblibplotly
+joblib
+plotly
 streamlit-cookies-controller
