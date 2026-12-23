@@ -12,6 +12,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from streamlit_cookies_controller import CookieController
 from supabase import create_client
 
 st.set_page_config(page_title="DDoS Security Monitor", page_icon="🛡️", layout="wide")
@@ -38,6 +39,7 @@ MODEL_PATHS = {
 DATA_PATH = PROJECT / "results" / "X_test_reduced.csv"
 LABEL_PATH = PROJECT / "results" / "y_test.csv"
 STATUS_COLORS = {"BENIGN": "#1F85C6", "DDoS Attack": "#C6601F"}
+COOKIE = "ddos_refresh_token"  # keeps the login across a browser refresh
 
 
 # ---------- Accounts ----------
@@ -45,8 +47,35 @@ def supabase_client(key="key"):
     return create_client(st.secrets["supabase"]["url"], st.secrets["supabase"][key])
 
 
+def start_session(client, result):
+    """Log in from a Supabase auth result. False if the account is inactive."""
+    profile = client.table("profiles").select("*").eq(
+        "auth_user_id", str(result.user.id)
+    ).single().execute().data
+    if not profile or not profile["is_active"]:
+        return False
+    token = result.session.refresh_token
+    st.session_state.update(profile=profile, token=token, new_token=token)
+    st.session_state.pop("logged_out", None)
+    return True
+
+
+def restore_session():
+    """After a refresh, log back in with the token saved in the cookie."""
+    token = st.context.cookies.get(COOKIE)
+    if "profile" in st.session_state or st.session_state.get("logged_out") or not token:
+        return
+    try:
+        client = supabase_client()
+        start_session(client, client.auth.refresh_session(token))
+    except Exception:
+        pass  # expired or invalid token: show the login form
+
+
 def login_page():
     st.title("🛡️ DDoS Security Monitor")
+    if "notice" in st.session_state:
+        st.error(st.session_state.pop("notice"))
     _, middle, _ = st.columns([1, 2, 1])
     with middle, st.form("login_form"):
         st.subheader("Login")
@@ -58,11 +87,7 @@ def login_page():
         try:
             client = supabase_client()
             result = client.auth.sign_in_with_password({"email": email, "password": password})
-            profile = client.table("profiles").select("*").eq(
-                "auth_user_id", str(result.user.id)
-            ).single().execute().data
-            if profile and profile["is_active"]:
-                st.session_state["profile"] = profile
+            if start_session(client, result):
                 st.rerun()
             middle.error("Your account is inactive.")
         except Exception as e:
@@ -70,8 +95,16 @@ def login_page():
 
 
 def logout():
-    supabase_client().auth.sign_out()
+    token = st.session_state.get("token")
     st.session_state.clear()
+    st.session_state["logged_out"] = True  # do not restore from the old cookie
+    if token:
+        try:  # revoke this browser's token on the server too
+            client = supabase_client()
+            client.auth.refresh_session(token)
+            client.auth.sign_out({"scope": "local"})
+        except Exception:
+            pass
 
 
 # ---------- Models and predictions ----------
@@ -440,11 +473,19 @@ PAGES = [
 
 
 def main():
+    cookies = CookieController()
+    restore_session()
     if "profile" not in st.session_state:
+        if st.session_state.get("logged_out"):
+            cookies.set(COOKIE, "", max_age=0)
         # Every page address shows the login form, so the requested page opens after login.
         st.navigation([st.Page(login_page, title="Login", url_path=path, default=function is overview_page)
                        for _, function, path, *_ in PAGES], position="hidden").run()
         return
+
+    # Supabase replaces the token after each use, so save the newest one.
+    if "new_token" in st.session_state:
+        cookies.set(COOKIE, st.session_state.pop("new_token"), max_age=7 * 24 * 3600)
 
     # Re-read status and role on every run so changes apply immediately.
     profile = st.session_state["profile"]
@@ -452,8 +493,8 @@ def main():
         "auth_user_id", profile["auth_user_id"]).execute().data
     if not current or not current[0]["is_active"]:
         logout()
-        st.error("Your account is inactive. Please contact the Director.")
-        st.stop()
+        st.session_state["notice"] = "Your account is inactive. Please contact the Director."
+        st.rerun()
     role = (current[0].get("role") or "Employee").strip().lower()
 
     sections = {}
