@@ -12,7 +12,10 @@ from sklearn.metrics import (
     accuracy_score, precision_score, recall_score,
     f1_score, confusion_matrix
 )
+from streamlit_cookies_controller import CookieController
 
+cookies = CookieController()
+COOKIE = "ddos_refresh_token"
 # PAGE SETTINGS
 st.set_page_config(
     page_title="DDoS Security Monitor",
@@ -29,11 +32,8 @@ supabase_admin = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["admin_key"]
 )
-# USER LOGIN# USER LOGIN
-from streamlit_cookies_controller import CookieController
+# USER LOGIN
 
-cookies = CookieController()
-COOKIE = "ddos_refresh_token"
 
 def start_session(result):
     profile = supabase.table("profiles").select("*").eq(
