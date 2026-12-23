@@ -20,52 +20,6 @@ st.set_page_config(
     layout="wide"
 )
 
-
-st.markdown("""
-<style>
-    .stApp,
-    [data-testid="stAppViewContainer"],
-    [data-testid="stMain"] {
-        background-color: #F4EFEA !important;
-        color: #1F3BC6 !important;
-    }
-
-    h1, h2, h3 {
-        color: #1F3BC6 !important;
-    }
-
-    [data-testid="stSidebar"] {
-        background-color: #1F3BC6 !important;
-    }
-
-    [data-testid="stSidebar"] * {
-        color: #F4EFEA !important;
-    }
-
-    .stButton > button {
-        background-color: #1F85C6 !important;
-        color: #F4EFEA !important;
-        border-radius: 8px;
-        border: none;
-    }
-
-    .stButton > button:hover {
-        background-color: #C6601F !important;
-    }
-
-    [data-testid="stMetric"] {
-        background-color: #FFFFFF !important;
-        padding: 18px;
-        border-radius: 12px;
-        border-left: 5px solid #1F85C6;
-    }
-
-    hr {
-        border-color: #1F85C6;
-    }
-</style>
-""", unsafe_allow_html=True)
-
 supabase = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["key"]
@@ -75,65 +29,6 @@ supabase_admin = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["admin_key"]
 )
-st.markdown("""
-<style>
-.stApp,
-[data-testid="stAppViewContainer"] {
-background: linear-gradient(135deg, #090514, #160b2e, #0b0618) !important;
-color: #e2e8f0 !important;
-}
-
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #160b2e, #090514) !important;
-    border-right: 1px solid #9333ea;
-}
-
-h1, h2, h3 {
-    color: #c084fc !important;
-    text-shadow: 0 0 12px rgba(192, 132, 252, 0.6);
-}
-
-div[data-testid="stMetric"] {
-    background: linear-gradient(145deg, #1a1033, #261447);
-    border: 1px solid #9333ea;
-    padding: 22px;
-    border-radius: 16px;
-    box-shadow: 0 0 15px rgba(147, 51, 234, 0.35);
-}
-
-div[data-testid="stMetric"] label {
-    color: #c4b5fd !important;
-}
-
-div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-    color: #e9d5ff !important;
-    font-weight: bold;
-}
-
-.stButton button {
-    background: linear-gradient(90deg, #7e22ce, #a855f7);
-    color: white;
-    border-radius: 10px;
-    border: 1px solid #c084fc;
-    box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
-}
-[data-testid="stMetric"] {
-    transition: all 0.3s ease;
-}
-
-[data-testid="stMetric"]:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 0 25px rgba(168, 85, 247, 0.65);
-}
-
-[data-testid="stPlotlyChart"] {
-    border: 1px solid #6b21a8;
-    border-radius: 14px;
-    padding: 10px;
-    background-color: #160b2e;
-}
-</style>
-""", unsafe_allow_html=True)
 # USER LOGIN
 if "profile" not in st.session_state:
     st.title("🛡️ DDoS Security Monitor")
