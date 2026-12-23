@@ -1,14 +1,16 @@
-
 import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
+
+from theme import apply_theme, ORANGE
 
 st.set_page_config(
     page_title="DDoS Detection System",
     page_icon="🛡️",
     layout="wide"
 )
+apply_theme()
 
 st.title("🛡️ DDoS Detection System")
 st.subheader("Random Forest - CIC-IDS2017")
@@ -63,7 +65,8 @@ if st.button("Run DDoS Detection", type="primary"):
     st.write("### Traffic Distribution")
 
     st.bar_chart(
-        results["Predicted Label"].value_counts()
+        results["Predicted Label"].value_counts(),
+        color=ORANGE
     )
 
     st.write("### Detection Results")
