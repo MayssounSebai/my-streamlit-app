@@ -29,8 +29,39 @@ supabase_admin = create_client(
     st.secrets["supabase"]["url"],
     st.secrets["supabase"]["admin_key"]
 )
-# USER LOGIN
+# USER LOGIN# USER LOGIN
+from streamlit_cookies_controller import CookieController
+
+cookies = CookieController()
+COOKIE = "ddos_refresh_token"
+
+def start_session(result):
+    profile = supabase.table("profiles").select("*").eq(
+        "auth_user_id", str(result.user.id)
+    ).single().execute().data
+
+    if not profile or not profile["is_active"]:
+        return False
+
+    st.session_state["profile"] = profile
+    st.session_state["new_token"] = result.session.refresh_token
+    st.session_state.pop("logged_out", None)
+    st.session_state["logged_out"] = True
+    return True
+
+# Restore the login after a refresh
+if "profile" not in st.session_state and not st.session_state.get("logged_out"):
+    token = st.context.cookies.get(COOKIE)
+    if token:
+        try:
+            start_session(supabase.auth.refresh_session(token))
+        except Exception:
+            pass  # expired or invalid token: show the login form
+
 if "profile" not in st.session_state:
+    if st.session_state.get("logged_out"):
+        cookies.set(COOKIE, "", max_age=0)
+
     st.title("🛡️ DDoS Security Monitor")
     st.subheader("Login")
 
@@ -41,28 +72,21 @@ if "profile" not in st.session_state:
 
     if login_button:
         try:
-            result = supabase.auth.sign_in_with_password({
-                "email": email,
-                "password": password
-            })
-
-            profile_result = supabase.table("profiles").select(
-                "*"
-            ).eq("auth_user_id", str(result.user.id)).single().execute()
-
-            profile = profile_result.data
-
-            if profile and profile["is_active"]:
-                st.session_state["profile"] = profile
-                st.success("Login successful!")
+            result = supabase.auth.sign_in_with_password(
+                {"email": email, "password": password}
+            )
+            if start_session(result):
                 st.rerun()
             else:
                 st.error("Your account is inactive.")
-
         except Exception as e:
             st.error(f"Login error: {e}")
 
     st.stop()
+
+# Save the newest token (Supabase replaces it after each use)
+if "new_token" in st.session_state:
+    cookies.set(COOKIE, st.session_state.pop("new_token"), max_age=7 * 24 * 3600)
 # LOGGED-IN USER INFO
 profile = st.session_state["profile"]
 
@@ -89,6 +113,7 @@ with st.sidebar:
     if st.button("Logout", use_container_width=True):
         supabase.auth.sign_out()
         st.session_state.pop("profile", None)
+        st.session_state["logged_out"] = True
         st.rerun()
 # PROJECT FILES
 PROJECT = Path(__file__).resolve().parent
