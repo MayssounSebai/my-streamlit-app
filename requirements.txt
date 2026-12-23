@@ -1,9 +1,7 @@
 streamlit
 supabase
-streamlit-authenticator
 pandas
 numpy
 scikit-learn
 joblib
-plotly
 streamlit-cookies-controller
