@@ -1,0 +1,21 @@
+[theme]
+base = "light"
+primaryColor = "#1F85C6"
+backgroundColor = "#F4EFEA"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#14205C"
+linkColor = "#1F3BC6"
+borderColor = "#D8D0C8"
+baseRadius = "10px"
+showWidgetBorder = true
+chartCategoricalColors = ["#1F3BC6", "#C6601F", "#1F85C6", "#7A8AD8"]
+
+[theme.sidebar]
+backgroundColor = "#1F3BC6"
+secondaryBackgroundColor = "#172E9E"
+textColor = "#F4EFEA"
+primaryColor = "#F4EFEA"
+borderColor = "#6F82DC"
+
+[server]
+maxUploadSize = 500
